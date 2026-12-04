@@ -93,12 +93,14 @@ car le contenu statique du site n’en contient pas.
 
 ## Déploiement
 
-Configure les variables publiques dans l’environnement de déploiement (par
-exemple Vercel) avec la clé publique anon / publishable dans les variables
-`NEXT_PUBLIC_*`. Configure aussi `SUPABASE_SERVICE_ROLE_KEY` comme variable
-serveur secrète. L’accès réel, la migration du limiteur et les politiques
-RLS/Storage doivent être validés dans le projet Supabase existant avant la
-mise en production.
+Le guide pas à pas pour Vercel est disponible dans
+[`HEBERGEMENT_VERCEL.md`](./HEBERGEMENT_VERCEL.md).
+
+Configure les variables publiques dans l’environnement de déploiement avec la
+clé publique anon / publishable dans les variables `NEXT_PUBLIC_*`. Configure
+aussi `SUPABASE_SERVICE_ROLE_KEY` comme variable serveur secrète. L’accès réel,
+la migration du limiteur et les politiques RLS/Storage doivent être validés dans
+le projet Supabase existant avant la mise en production.
 
 ## Vérification
 
