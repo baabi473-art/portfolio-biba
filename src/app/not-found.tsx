@@ -6,24 +6,19 @@ import Header from '@/components/Layout/Header';
 import Footer from '@/components/Layout/Footer';
 import { getImgPath } from '@/utils/image';
 import {
-  getPortfolioContent,
-  getPortfolioRuntimeSettings,
   getVisiblePortfolioNavigation,
+  staticPortfolioContent,
 } from '@/lib/portfolio/content';
 
 export const metadata: Metadata = {
   title: 'Page introuvable',
 };
 
-export default async function NotFound() {
-  const [content, runtime] = await Promise.all([
-    getPortfolioContent(),
-    getPortfolioRuntimeSettings(),
-  ]);
-  const navigation = getVisiblePortfolioNavigation(
-    content,
-    runtime.certifications.length,
-  );
+// La page 404 doit rester statique : elle ne dépend pas de Supabase pour être
+// rendue, ce qui évite de faire échouer le build si la base est injoignable.
+export default function NotFound() {
+  const content = staticPortfolioContent;
+  const navigation = getVisiblePortfolioNavigation(content, 0);
 
   return (
     <>
