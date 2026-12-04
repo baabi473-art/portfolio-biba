@@ -52,6 +52,23 @@ const defaultRuntimeSettings: PortfolioRuntimeSettings = {
   certifications: [],
 };
 
+function getSupabaseHostname() {
+  const environment = getSupabasePublicEnvironment();
+  if (!environment) return 'non configuré';
+  try {
+    return new URL(environment.url).hostname;
+  } catch {
+    return 'URL invalide';
+  }
+}
+
+function logSupabaseFallback(scope: string, error: unknown) {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(
+    `[portfolio] Supabase injoignable (${getSupabaseHostname()}) pour ${scope} : ${message}. Contenu local utilisé.`,
+  );
+}
+
 function createPublicClient() {
   const environment = getSupabasePublicEnvironment();
   if (!environment) return null;
@@ -94,48 +111,57 @@ function getEmploymentStatus(value: string): EmploymentStatus {
   throw new Error(`Le statut de profil « ${value} » n’est pas reconnu.`);
 }
 
+async function loadPortfolioRuntimeSettings(): Promise<PortfolioRuntimeSettings> {
+  const supabase = createPublicClient();
+  if (!supabase) return defaultRuntimeSettings;
+
+  const [profile, certificationsResult] = await Promise.all([
+    getPublicProfile(),
+    supabase
+      .from('certifications')
+      .select('id,title,issuer,obtained_on,verification_url')
+      .eq('visible', true)
+      .order('obtained_on', { ascending: false }),
+  ]);
+
+  if (certificationsResult.error) {
+    throw new Error(
+      `Impossible de charger les certifications : ${certificationsResult.error.message}`,
+    );
+  }
+  if (!profile) {
+    throw new Error('Aucun profil n’a été trouvé dans la table profil.');
+  }
+
+  return {
+    maintenance: profile.maintenance,
+    message: profile.maintenance_message ?? '',
+    profile: {
+      status: getEmploymentStatus(profile.status),
+      statusDetail: profile.status_detail,
+    },
+    certifications: certificationsResult.data.map((certification) => ({
+      id: certification.id,
+      title: certification.title,
+      issuer: certification.issuer ?? '',
+      obtainedOn: certification.obtained_on ?? '',
+      verificationUrl: certification.verification_url ?? '',
+    })),
+  };
+}
+
 export const getPortfolioRuntimeSettings = cache(
   async (): Promise<PortfolioRuntimeSettings> => {
-    const supabase = createPublicClient();
-    if (!supabase) return defaultRuntimeSettings;
-
-    const [profile, certificationsResult] = await Promise.all([
-      getPublicProfile(),
-      supabase
-        .from('certifications')
-        .select('id,title,issuer,obtained_on,verification_url')
-        .eq('visible', true)
-        .order('obtained_on', { ascending: false }),
-    ]);
-
-    if (certificationsResult.error) {
-      throw new Error(
-        `Impossible de charger les certifications : ${certificationsResult.error.message}`,
-      );
+    try {
+      return await loadPortfolioRuntimeSettings();
+    } catch (error) {
+      logSupabaseFallback('les réglages publics', error);
+      return defaultRuntimeSettings;
     }
-    if (!profile) {
-      throw new Error('Aucun profil n’a été trouvé dans la table profil.');
-    }
-
-    return {
-      maintenance: profile.maintenance,
-      message: profile.maintenance_message ?? '',
-      profile: {
-        status: getEmploymentStatus(profile.status),
-        statusDetail: profile.status_detail,
-      },
-      certifications: certificationsResult.data.map((certification) => ({
-        id: certification.id,
-        title: certification.title,
-        issuer: certification.issuer ?? '',
-        obtainedOn: certification.obtained_on ?? '',
-        verificationUrl: certification.verification_url ?? '',
-      })),
-    };
   },
 );
 
-export const getPortfolioContent = cache(async (): Promise<PortfolioContent> => {
+async function loadPortfolioContent(): Promise<PortfolioContent> {
   const supabase = createPublicClient();
   if (!supabase) return staticPortfolioContent;
 
@@ -297,4 +323,15 @@ export const getPortfolioContent = cache(async (): Promise<PortfolioContent> => 
       intro: profile.contact_intro ?? portfolioDocument.contact.intro,
     },
   };
-});
+}
+
+export const getPortfolioContent = cache(
+  async (): Promise<PortfolioContent> => {
+    try {
+      return await loadPortfolioContent();
+    } catch (error) {
+      logSupabaseFallback('le contenu du portfolio', error);
+      return staticPortfolioContent;
+    }
+  },
+);
