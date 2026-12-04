@@ -8,14 +8,14 @@ comme base de données, authentification et stockage.
 | Vérification | Résultat |
 | --- | --- |
 | `npm install` | OK — 0 vulnérabilité |
-| `npm run build` | OK — compilation Turbopack + TypeScript, 13 routes générées |
+| `npm run build` | OK — compilation Turbopack + TypeScript, 12 routes générées |
 | `npm run typecheck` | OK — aucune erreur TypeScript |
 | Page d'accueil `/` | 200 |
 | `/espace-biba-gestion/login` | 200 |
 | `/espace-biba-gestion` (non connecté) | Redirection vers la connexion |
 | `/admin/...` | 404 volontaire (voir `src/proxy.ts`) |
 | `GET /api/admin/login` | 405 (méthode non autorisée, attendu) |
-| `POST /api/admin/login` en local | 503 car `SUPABASE_SERVICE_ROLE_KEY` est absente de `.env.local` |
+| `POST /api/admin/login` en local | 401 avec de mauvais identifiants, 503 sans clé serveur |
 
 > Le script `lint` d'origine (`next lint`) n'existe plus dans Next.js 16 : il a
 > été remplacé par `npm run typecheck` dans `package.json`.
@@ -152,6 +152,22 @@ La CLI demande les variables manquantes ; sinon les ajouter avec
 - [ ] Aucune erreur dans **Vercel > Logs** (Runtime et Build).
 - [ ] Le HTML envoyé au navigateur ne contient pas `service_role`.
 - [ ] Les balises Open Graph utilisent le bon domaine.
+- [ ] Le sélecteur **FR / EN** traduit tout le site et le choix est conservé au rechargement.
+
+## 8.1 Langue FR / EN
+
+Le site est traduit côté serveur :
+
+- Le choix du visiteur est stocké dans le cookie `biba-locale` (`fr` par défaut).
+- Le sélecteur de l'en-tête appelle une Server Action (`src/lib/i18n/actions.ts`)
+  qui écrit le cookie et rafraîchit la page.
+- Les textes de l'interface passent par `t()` ; le contenu chargé depuis Supabase
+  passe par `localize()`. Le dictionnaire FR → EN se trouve dans
+  `src/lib/i18n/index.ts`.
+- Un texte modifié plus tard dans l'admin reste en français s'il n'existe pas
+  dans le dictionnaire : il suffit d'ajouter sa traduction dans ce fichier.
+
+Aucune colonne anglaise n'est nécessaire dans Supabase.
 
 ## 9. Dépannage
 
@@ -162,6 +178,7 @@ La CLI demande les variables manquantes ; sinon les ajouter avec
 | `NEXT_PUBLIC_SITE_URL` invalide / build en erreur | URL non valide dans `new URL(...)` | Mettre une URL HTTPS complète et valider |
 | Images Supabase bloquées | URL Supabase absente au build | Ajouter `NEXT_PUBLIC_SUPABASE_URL` puis redéployer |
 | Variables modifiées mais aucun effet | Variables `NEXT_PUBLIC_*` figées au build | Redéployer (Redeploy sans cache si besoin) |
+| Portrait ou images différents entre local et prod | Supabase injoignable depuis Vercel : le site bascule sur le contenu local | Corriger les 4 variables (surtout `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY`) puis redéployer ; vérifier les logs `[portfolio] Supabase injoignable` |
 | Build : peers/dépendances | Conflit de peer dependencies | `.npmrc` contient déjà `legacy-peer-deps=true` |
 | `EADDRINUSE` en local | Port 3000 déjà utilisé | `npm run start -- -p 3100` ou fermer l'autre serveur |
 | Connexion Supabase lente | Région Supabase éloignée | Choisir une région proche (Europe/Afrique de l'Ouest selon disponibilité) |
