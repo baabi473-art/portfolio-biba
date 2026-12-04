@@ -1,23 +1,29 @@
 import Link from 'next/link';
 import { Icon } from '@iconify/react';
+import { t, type Locale } from '@/lib/i18n';
 import type { skillCategories as SkillsContent } from '@/content/site';
 import SectionHeading from '@/components/Common/SectionHeading';
 
 const Services = ({
   skillCategories,
   hasProjects,
+  locale,
 }: {
   skillCategories: typeof SkillsContent;
   hasProjects: boolean;
+  locale: Locale;
 }) => {
   return (
     <section className="bg-section dark:bg-darklight" id="competences">
       <div className="container mx-auto max-w-6xl px-4">
         <SectionHeading
           number="02"
-          eyebrow="Compétences"
-          title="Des compétences complémentaires pour donner vie à vos projets"
-          description="De l’idée à la diffusion : design graphique, communication digitale, création de contenus, audiovisuel et gestion de projets."
+          eyebrow={t(locale, 'Compétences')}
+          title={t(locale, 'Des compétences complémentaires pour donner vie à vos projets')}
+          description={t(
+            locale,
+            'De l’idée à la diffusion : design graphique, communication digitale, création de contenus, audiovisuel et gestion de projets.',
+          )}
           align="center"
           className="mb-12 md:mb-16"
         />
@@ -67,7 +73,9 @@ const Services = ({
 
               {item.tools.length > 4 && (
                 <p className="mt-3 text-xs font-medium text-grey dark:text-white/40">
-                  + {item.tools.length - 4} autres outils et méthodes
+                  {locale === 'en'
+                    ? `+ ${item.tools.length - 4} more tools and methods`
+                    : `+ ${item.tools.length - 4} autres outils et méthodes`}
                 </p>
               )}
 
@@ -76,7 +84,7 @@ const Services = ({
                   href="#projets"
                   className="group mt-7 flex items-center gap-1 text-base font-medium text-primary transition-colors hover:text-blue-700"
                 >
-                  Voir mes projets
+                  {t(locale, 'Voir mes projets')}
                   <Icon
                     icon="ei:chevron-right"
                     width="26"

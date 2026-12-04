@@ -9,20 +9,23 @@ import {
   getVisiblePortfolioNavigation,
   staticPortfolioContent,
 } from '@/lib/portfolio/content';
+import { getLocale } from '@/lib/i18n/server';
+import { localize, t } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: 'Page introuvable',
 };
 
-// La page 404 doit rester statique : elle ne dépend pas de Supabase pour être
+// La page 404 garde un contenu local : elle ne dépend pas de Supabase pour être
 // rendue, ce qui évite de faire échouer le build si la base est injoignable.
-export default function NotFound() {
-  const content = staticPortfolioContent;
+export default async function NotFound() {
+  const locale = await getLocale();
+  const content = localize(staticPortfolioContent, locale);
   const navigation = getVisiblePortfolioNavigation(content, 0);
 
   return (
     <>
-      <Header site={content.site} navigation={navigation} />
+      <Header site={content.site} navigation={navigation} locale={locale} />
       <main id="contenu">
         <section className="bg-white pb-20 pt-40 dark:bg-darkmode">
           <div className="container mx-auto max-w-6xl px-4">
@@ -31,7 +34,7 @@ export default function NotFound() {
                 <div className="relative mx-auto max-w-[357px] text-center">
                   <Image
                     src={getImgPath('/images/svgs/404.svg')}
-                    alt="Page introuvable"
+                    alt={t(locale, 'Page introuvable')}
                     width={357}
                     height={380}
                     className="mx-auto h-auto max-w-full"
@@ -40,21 +43,23 @@ export default function NotFound() {
               </div>
               <div className="w-full px-4 md:w-7/12 lg:w-6/12">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">
-                  Erreur 404
+                  {t(locale, 'Erreur 404')}
                 </p>
                 <h1 className="mt-4 text-3xl font-bold text-midnight_text dark:text-white sm:text-4xl">
-                  Cette page n’existe pas.
+                  {t(locale, 'Cette page n’existe pas.')}
                 </h1>
                 <p className="mt-4 max-w-md text-base leading-relaxed text-grey dark:text-white/60">
-                  Le lien est peut-être incomplet, ou la page a été déplacée.
-                  Revenez à l’accueil pour découvrir le portfolio de BIBA.
+                  {t(
+                    locale,
+                    'Le lien est peut-être incomplet, ou la page a été déplacée. Revenez à l’accueil pour découvrir le portfolio de BIBA.',
+                  )}
                 </p>
                 <Link
                   href="/"
                   className="mt-8 inline-flex items-center gap-2 rounded-lg bg-primary px-7 py-3 font-medium text-white transition hover:bg-blue-700"
                 >
                   <Icon icon="solar:alt-arrow-left-linear" width="18" height="18" />
-                  Retour à l’accueil
+                  {t(locale, 'Retour à l’accueil')}
                 </Link>
               </div>
             </div>
@@ -65,6 +70,7 @@ export default function NotFound() {
         site={content.site}
         navigation={navigation}
         socialLinks={content.socialLinks}
+        locale={locale}
       />
     </>
   );

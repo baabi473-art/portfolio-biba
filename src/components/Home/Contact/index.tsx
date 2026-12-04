@@ -10,6 +10,7 @@ import type {
 import SectionHeading from '@/components/Common/SectionHeading';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { getSupabasePublicEnvironment } from '@/lib/supabase/env';
+import { t, type Locale } from '@/lib/i18n';
 
 const inputClass =
   'w-full rounded-xl border border-border bg-white px-4 py-3.5 text-base text-midnight_text transition-colors placeholder:text-grey/75 focus:border-primary focus-visible:outline-0 dark:border-dark_border dark:bg-darklight dark:text-white dark:focus:border-primary';
@@ -19,9 +20,10 @@ type ContactProps = {
   site: typeof siteContent;
   socialLinks: typeof socialContent;
   skillCategories: typeof skillContent;
+  locale: Locale;
 };
 
-const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) => {
+const Contact = ({ contact, site, socialLinks, skillCategories, locale }: ContactProps) => {
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -48,10 +50,13 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
       if (!getSupabasePublicEnvironment()) {
         setUsedEmailFallback(true);
         const subject =
-          form.subject || `Prise de contact — ${form.firstName} ${form.lastName}`;
+          form.subject ||
+          (locale === 'en'
+            ? `Getting in touch — ${form.firstName} ${form.lastName}`
+            : `Prise de contact — ${form.firstName} ${form.lastName}`);
         const body = [
-          `Nom : ${form.firstName} ${form.lastName}`,
-          `E-mail : ${form.email}`,
+          `${t(locale, 'Nom :')} ${form.firstName} ${form.lastName}`,
+          `${t(locale, 'E-mail :')} ${form.email}`,
           '',
           form.message,
         ].join('\n');
@@ -78,7 +83,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
       setSendError(
         cause instanceof Error
           ? cause.message
-          : 'Le message n’a pas pu être envoyé. Réessaie ou écris-moi directement.',
+          : t(locale, 'Le message n’a pas pu être envoyé. Réessaie ou écris-moi directement.'),
       );
     } finally {
       setSending(false);
@@ -115,7 +120,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
               <div className="col-span-6 sm:col-span-3">
                 <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">
                   <Icon icon="solar:phone-linear" width="16" height="16" />
-                  Téléphone
+                  {t(locale, 'Téléphone')}
                 </span>
                 <a
                   href={site.phoneHref}
@@ -127,7 +132,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
               <div className="col-span-6 sm:col-span-3">
                 <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">
                   <Icon icon="solar:letter-linear" width="16" height="16" />
-                  E-mail
+                  {t(locale, 'E-mail')}
                 </span>
                 <a
                   href={`mailto:${site.email}`}
@@ -139,7 +144,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
               <div className="col-span-6">
                 <span className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">
                   <Icon icon="solar:map-point-linear" width="16" height="16" />
-                  Localisation
+                  {t(locale, 'Localisation')}
                 </span>
                 <p className="mt-2 text-lg text-white">{site.location}</p>
               </div>
@@ -149,7 +154,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
               {skillCategories.length > 0 && (
                 <>
                   <p className="pb-4 text-sm font-semibold uppercase tracking-[0.14em] text-white/50">
-                    Disponible pour
+                    {t(locale, 'Disponible pour')}
                   </p>
                   <div className="flex flex-wrap gap-3">
                     {skillCategories.map((item) => (
@@ -168,7 +173,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
                   className={`${skillCategories.length > 0 ? 'mt-8' : ''} flex items-center gap-3`}
                 >
                   <span className="text-sm font-semibold text-white/50">
-                    Retrouvez-moi
+                    {t(locale, 'Retrouvez-moi')}
                   </span>
                   <div className="flex items-center gap-2">
                     {socialLinks.map((link) => {
@@ -200,7 +205,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
           >
             <div className="relative z-10 mx-auto mt-2 max-w-[50rem] rounded-[1.75rem] bg-white px-6 py-8 shadow-deatail_shadow dark:bg-darkmode sm:px-9 sm:py-10">
               <h2 className="mb-2 text-2xl font-bold text-midnight_text dark:text-white">
-                Démarrons la conversation
+                {t(locale, 'Démarrons la conversation')}
               </h2>
               <p className="mb-6 text-sm text-grey dark:text-white/50">
                 {contact.formNote}
@@ -208,25 +213,25 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
 
               <form className="grid w-full grid-cols-1 gap-4" onSubmit={handleSubmit} aria-busy={sending}>
                 <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
-                  <label className="sr-only" htmlFor="contact-first-name">Prénom</label>
+                  <label className="sr-only" htmlFor="contact-first-name">{t(locale, 'Prénom')}</label>
                   <input
                     className={inputClass}
                     id="contact-first-name"
                     type="text"
                     name="firstName"
-                    placeholder="Prénom"
+                    placeholder={t(locale, 'Prénom')}
                     autoComplete="given-name"
                     required
                     value={form.firstName}
                     onChange={update('firstName')}
                   />
-                  <label className="sr-only" htmlFor="contact-last-name">Nom</label>
+                  <label className="sr-only" htmlFor="contact-last-name">{t(locale, 'Nom')}</label>
                   <input
                     className={inputClass}
                     id="contact-last-name"
                     type="text"
                     name="lastName"
-                    placeholder="Nom"
+                    placeholder={t(locale, 'Nom')}
                     autoComplete="family-name"
                     required
                     value={form.lastName}
@@ -235,13 +240,13 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
                 </div>
 
                 <div className="w-full">
-                  <label className="sr-only" htmlFor="contact-email">Adresse e-mail</label>
+                  <label className="sr-only" htmlFor="contact-email">{t(locale, 'Adresse e-mail')}</label>
                   <input
                     className={inputClass}
                     id="contact-email"
                     type="email"
                     name="email"
-                    placeholder="votre@email.com"
+                    placeholder={locale === 'en' ? 'your@email.com' : 'votre@email.com'}
                     autoComplete="email"
                     required
                     value={form.email}
@@ -250,25 +255,25 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
                 </div>
 
                 <div className="w-full">
-                  <label className="sr-only" htmlFor="contact-subject">Sujet du message</label>
+                  <label className="sr-only" htmlFor="contact-subject">{t(locale, 'Sujet du message')}</label>
                   <input
                     className={inputClass}
                     id="contact-subject"
                     type="text"
                     name="subject"
-                    placeholder="Sujet du message"
+                    placeholder={t(locale, 'Sujet du message')}
                     value={form.subject}
                     onChange={update('subject')}
                   />
                 </div>
 
                 <div className="w-full">
-                  <label className="sr-only" htmlFor="contact-message">Votre message</label>
+                  <label className="sr-only" htmlFor="contact-message">{t(locale, 'Votre message')}</label>
                   <textarea
                     className={`${inputClass} h-[9.375rem] resize-none`}
                     id="contact-message"
                     name="message"
-                    placeholder="Parlez-moi de votre projet"
+                    placeholder={t(locale, 'Parlez-moi de votre projet')}
                     required
                     value={form.message}
                     onChange={update('message')}
@@ -280,7 +285,7 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
                   type="submit"
                   disabled={sending}
                 >
-                  {sending ? 'Envoi en cours…' : 'Envoyer le message'}
+                  {sending ? t(locale, 'Envoi en cours…') : t(locale, 'Envoyer le message')}
                 </button>
 
                 {sendError && (
@@ -292,11 +297,17 @@ const Contact = ({ contact, site, socialLinks, skillCategories }: ContactProps) 
                 <p className="w-full text-center text-xs text-grey dark:text-white/40" aria-live="polite">
                   {sent
                     ? usedEmailFallback
-                      ? 'Votre logiciel de messagerie devrait s’ouvrir avec le message prérempli.'
-                      : 'Merci ! Votre message a bien été envoyé.'
+                      ? t(
+                          locale,
+                          'Votre logiciel de messagerie devrait s’ouvrir avec le message prérempli.',
+                        )
+                      : t(locale, 'Merci ! Votre message a bien été envoyé.')
                     : supabaseConfigured
                       ? contact.formNote
-                      : 'Sans configuration Supabase, votre messagerie s’ouvrira avec le message prérempli.'}
+                      : t(
+                          locale,
+                          'Sans configuration Supabase, votre messagerie s’ouvrira avec le message prérempli.',
+                        )}
                 </p>
               </form>
             </div>

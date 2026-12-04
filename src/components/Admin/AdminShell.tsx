@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
 import { adminAuth } from '@/lib/admin/store';
 import { cn } from '@/lib/admin/utils';
-import { useAdminData } from '@/lib/admin/store';
 import { ADMIN_BASE_PATH, adminPath } from '@/lib/admin/paths';
 
 const navigation = [
@@ -70,7 +69,6 @@ export default function AdminShell({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
-  const { ready } = useAdminData();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -170,17 +168,6 @@ export default function AdminShell({
             })}
           </ul>
 
-          <div className="mt-7 rounded-2xl border border-primary/15 bg-primary/[0.04] p-3.5">
-            <div className="flex items-center gap-2 text-primary">
-              <Icon icon="solar:info-circle-linear" width={17} height={17} />
-              <span className="text-xs font-bold">Base de données</span>
-            </div>
-            <p className="mt-1.5 text-[0.72rem] leading-relaxed text-grey">
-              {ready
-                ? 'Les contenus sont synchronisés avec Supabase.'
-                : 'Connexion sécurisée à Supabase…'}
-            </p>
-          </div>
         </nav>
 
         <div className="border-t border-border/70 p-3">
@@ -244,10 +231,6 @@ export default function AdminShell({
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
-              <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[0.68rem] font-bold text-emerald-700 sm:inline-flex">
-                <Icon icon="solar:shield-check-linear" width={14} height={14} />
-                Supabase
-              </span>
               <Link
                 href="/"
                 className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-white px-3 text-xs font-semibold text-midnight_text transition hover:border-primary hover:text-primary"

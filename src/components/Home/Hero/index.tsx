@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react';
 import Image from 'next/image';
+import { t, type Locale } from '@/lib/i18n';
 import type { hero as heroContent, site as siteContent, socialLinks as socialContent } from '@/content/site';
 import HeroWords from './HeroWords';
 
@@ -8,13 +9,18 @@ type HeroProps = {
   site: typeof siteContent;
   socialLinks: typeof socialContent;
   hasProjects: boolean;
+  locale: Locale;
   profile: {
     status: 'none' | 'poste' | 'stage' | 'disponible' | 'freelance';
     statusDetail: string;
   };
 };
 
-const HeroVisual = ({ site, hero }: Pick<HeroProps, 'site' | 'hero'>) => {
+const HeroVisual = ({
+  site,
+  hero,
+  locale,
+}: Pick<HeroProps, 'site' | 'hero' | 'locale'>) => {
   return (
     <div className="relative mx-auto w-full max-w-[26rem]">
       <div className="absolute -left-8 top-16 h-40 w-40 rounded-full bg-primary/10 blur-3xl" />
@@ -24,7 +30,7 @@ const HeroVisual = ({ site, hero }: Pick<HeroProps, 'site' | 'hero'>) => {
         <div className="relative aspect-[4/5]">
           <Image
             src={site.portraitPath}
-            alt={`Portrait de ${site.fullName}`}
+            alt={`${t(locale, 'Portrait de')} ${site.fullName}`}
             fill
             loading="eager"
             sizes="(max-width: 768px) 90vw, 416px"
@@ -84,7 +90,7 @@ const HeroVisual = ({ site, hero }: Pick<HeroProps, 'site' | 'hero'>) => {
   );
 };
 
-const Hero = ({ hero, site, socialLinks, profile, hasProjects }: HeroProps) => {
+const Hero = ({ hero, site, socialLinks, profile, hasProjects, locale }: HeroProps) => {
   return (
     <section
       id="accueil"
@@ -106,12 +112,12 @@ const Hero = ({ hero, site, socialLinks, profile, hasProjects }: HeroProps) => {
           {profile.status !== 'none' && (
             <p className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
               {profile.status === 'poste'
-                ? 'En poste'
+                ? t(locale, 'En poste')
                 : profile.status === 'stage'
-                  ? 'En stage'
+                  ? t(locale, 'En stage')
                   : profile.status === 'freelance'
-                    ? 'Disponible en freelance'
-                    : 'Disponible'}
+                    ? t(locale, 'Disponible en freelance')
+                    : t(locale, 'Disponible')}
               {profile.statusDetail ? ` · ${profile.statusDetail}` : ''}
             </p>
           )}
@@ -120,7 +126,7 @@ const Hero = ({ hero, site, socialLinks, profile, hasProjects }: HeroProps) => {
             {hero.title}
           </h1>
 
-          <HeroWords specialties={hero.badges} />
+          <HeroWords specialties={hero.badges} locale={locale} />
 
           <p className="text-lg font-semibold text-grey dark:text-white/70 md:text-xl">
             {hero.description}
@@ -149,7 +155,7 @@ const Hero = ({ hero, site, socialLinks, profile, hasProjects }: HeroProps) => {
             {socialLinks.length > 0 && (
               <>
                 <span className="text-sm font-semibold text-grey dark:text-white/50">
-                  Restons connectés
+                  {t(locale, 'Restons connectés')}
                 </span>
                 <div className="flex items-center gap-2.5">
                   {socialLinks.map((link) => {
@@ -181,7 +187,7 @@ const Hero = ({ hero, site, socialLinks, profile, hasProjects }: HeroProps) => {
                 width="17"
                 height="17"
               />
-              Mon CV
+              {t(locale, 'Mon CV')}
             </a>
           </div>
         </div>
@@ -192,7 +198,7 @@ const Hero = ({ hero, site, socialLinks, profile, hasProjects }: HeroProps) => {
           data-aos-delay="200"
           data-aos-duration="1000"
         >
-          <HeroVisual site={site} hero={hero} />
+          <HeroVisual site={site} hero={hero} locale={locale} />
         </div>
       </div>
     </section>

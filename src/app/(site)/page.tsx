@@ -8,17 +8,20 @@ import Journey from '@/components/Home/Journey';
 import Vision from '@/components/Home/Vision';
 import Contact from '@/components/Home/Contact';
 import { getPortfolioContent, getPortfolioRuntimeSettings } from '@/lib/portfolio/content';
+import { getLocale } from '@/lib/i18n/server';
+import { localize } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { site } = await getPortfolioContent();
+  const locale = await getLocale();
+  const { site } = localize(await getPortfolioContent(), locale);
   return {
     title: site.seo.title,
     description: site.seo.description,
     openGraph: {
       type: 'website',
-      locale: 'fr_FR',
+      locale: locale === 'en' ? 'en_US' : 'fr_FR',
       title: site.seo.title,
       description: site.seo.description,
       siteName: site.brand,
@@ -34,42 +37,55 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  const locale = await getLocale();
   const [content, runtime] = await Promise.all([
     getPortfolioContent(),
     getPortfolioRuntimeSettings(),
   ]);
+  const localizedContent = localize(content, locale);
+  const localizedRuntime = localize(runtime, locale);
 
   return (
     <>
       <Hero
-        hero={content.hero}
-        site={content.site}
-        socialLinks={content.socialLinks}
-        profile={runtime.profile}
-        hasProjects={content.projects.length > 0}
+        hero={localizedContent.hero}
+        site={localizedContent.site}
+        socialLinks={localizedContent.socialLinks}
+        profile={localizedRuntime.profile}
+        hasProjects={localizedContent.projects.length > 0}
+        locale={locale}
       />
-      <Counter stats={content.stats} />
+      <Counter stats={localizedContent.stats} />
       <About
-        about={content.about}
-        site={content.site}
-        skillCategories={content.skillCategories}
+        about={localizedContent.about}
+        site={localizedContent.site}
+        skillCategories={localizedContent.skillCategories}
+        locale={locale}
       />
-      {content.skillCategories.length > 0 && (
+      {localizedContent.skillCategories.length > 0 && (
         <Services
-          skillCategories={content.skillCategories}
-          hasProjects={content.projects.length > 0}
+          skillCategories={localizedContent.skillCategories}
+          hasProjects={localizedContent.projects.length > 0}
+          locale={locale}
         />
       )}
-      {content.projects.length > 0 && <Projects projects={content.projects} />}
-      {(content.journey.length > 0 || runtime.certifications.length > 0) && (
-        <Journey journey={content.journey} certifications={runtime.certifications} />
+      {localizedContent.projects.length > 0 && (
+        <Projects projects={localizedContent.projects} locale={locale} />
       )}
-      <Vision about={content.about} site={content.site} />
+      {(localizedContent.journey.length > 0 || localizedRuntime.certifications.length > 0) && (
+        <Journey
+          journey={localizedContent.journey}
+          certifications={localizedRuntime.certifications}
+          locale={locale}
+        />
+      )}
+      <Vision about={localizedContent.about} site={localizedContent.site} locale={locale} />
       <Contact
-        contact={content.contact}
-        site={content.site}
-        socialLinks={content.socialLinks}
-        skillCategories={content.skillCategories}
+        contact={localizedContent.contact}
+        site={localizedContent.site}
+        socialLinks={localizedContent.socialLinks}
+        skillCategories={localizedContent.skillCategories}
+        locale={locale}
       />
     </>
   );

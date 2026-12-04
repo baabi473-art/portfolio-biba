@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import { Icon } from '@iconify/react';
+import { t, type Locale } from '@/lib/i18n';
 import type { journey as JourneyContent } from '@/content/site';
 import { getImgPath } from '@/utils/image';
 import SectionHeading from '@/components/Common/SectionHeading';
 
 type JourneyProps = {
   journey: typeof JourneyContent;
+  locale: Locale;
   certifications: {
     id: string;
     title: string;
@@ -15,7 +17,7 @@ type JourneyProps = {
   }[];
 };
 
-const Journey = ({ journey, certifications }: JourneyProps) => {
+const Journey = ({ journey, certifications, locale }: JourneyProps) => {
   if (journey.length === 0 && certifications.length === 0) return null;
 
   return (
@@ -26,8 +28,8 @@ const Journey = ({ journey, certifications }: JourneyProps) => {
             <div className="flex flex-wrap items-end justify-between gap-6">
               <SectionHeading
                 number="04"
-                eyebrow="Parcours"
-                title="Formation & parcours"
+                eyebrow={t(locale, 'Parcours')}
+                title={t(locale, 'Formation & parcours')}
                 animation="fade-right"
               />
               <p
@@ -36,8 +38,10 @@ const Journey = ({ journey, certifications }: JourneyProps) => {
                 data-aos-delay="250"
                 data-aos-duration="1000"
               >
-                Une formation professionnelle en cours à Sonatel Academy, complétée
-                par un baccalauréat obtenu au Lycée Mixte DeLaFosse.
+                {t(
+                  locale,
+                  'Une formation professionnelle en cours à Sonatel Academy, complétée par un baccalauréat obtenu au Lycée Mixte DeLaFosse.',
+                )}
               </p>
             </div>
 
@@ -67,7 +71,7 @@ const Journey = ({ journey, certifications }: JourneyProps) => {
                       {item.current && (
                         <span className="absolute left-4 top-4 flex items-center gap-2 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-primary backdrop-blur">
                           <span className="h-2 w-2 rounded-full bg-success" />
-                          En cours
+                          {t(locale, 'En cours')}
                         </span>
                       )}
                     </div>
@@ -121,13 +125,13 @@ const Journey = ({ journey, certifications }: JourneyProps) => {
           >
             {journey.length > 0 ? (
               <h3 className="text-xl font-bold text-midnight_text dark:text-white">
-                Certifications
+                {t(locale, 'Certifications')}
               </h3>
             ) : (
               <SectionHeading
                 number="04"
-                eyebrow="Parcours"
-                title="Certifications"
+                eyebrow={t(locale, 'Parcours')}
+                title={t(locale, 'Certifications')}
                 animation="fade-right"
                 className="mb-8"
               />
@@ -151,7 +155,7 @@ const Journey = ({ journey, certifications }: JourneyProps) => {
                       rel="noopener noreferrer"
                       className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-blue-700"
                     >
-                      Vérifier le certificat
+                      {t(locale, 'Vérifier le certificat')}
                       <Icon icon="solar:arrow-right-up-linear" width={14} height={14} />
                     </a>
                   )}

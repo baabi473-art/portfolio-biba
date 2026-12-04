@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { t, type Locale } from '@/lib/i18n';
 
 const TYPING_SPEED = 75;
 const DELETING_SPEED = 35;
@@ -9,7 +10,13 @@ const BETWEEN_TIME = 350;
 
 type Phase = 'typing' | 'holding' | 'deleting';
 
-const HeroWords = ({ specialties }: { specialties: readonly string[] }) => {
+const HeroWords = ({
+  specialties,
+  locale = 'fr',
+}: {
+  specialties: readonly string[];
+  locale?: Locale;
+}) => {
   const [index, setIndex] = useState(0);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>('typing');
@@ -57,7 +64,7 @@ const HeroWords = ({ specialties }: { specialties: readonly string[] }) => {
 
   return (
     <div className="flex min-h-8 flex-wrap items-baseline gap-x-2 pt-1 text-lg font-semibold md:text-xl">
-      <span className="text-grey dark:text-white/60">Spécialisée en</span>
+      <span className="text-grey dark:text-white/60">{t(locale, 'Spécialisée en')}</span>
 
       <span className="text-primary" aria-hidden="true">
         {reduceMotion ? specialties[index] : text}

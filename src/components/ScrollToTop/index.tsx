@@ -1,8 +1,9 @@
 'use client'
 import { useEffect, useState } from 'react';
 import { Icon } from '@iconify/react';
+import { t, type Locale } from '@/lib/i18n';
 
-export default function ScrollToTop() {
+export default function ScrollToTop({ locale = 'fr' }: { locale?: Locale }) {
   const [isVisible, setIsVisible] = useState(false);
 
   const scrollToTop = () => {
@@ -20,7 +21,7 @@ export default function ScrollToTop() {
       {isVisible && (
         <button
           onClick={scrollToTop}
-          aria-label="Revenir en haut de la page"
+          aria-label={t(locale, 'Revenir en haut de la page')}
           className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-md transition duration-300 ease-in-out hover:-translate-y-1 hover:bg-blue-700"
         >
           <Icon icon="solar:alt-arrow-up-linear" width="22" height="22" />

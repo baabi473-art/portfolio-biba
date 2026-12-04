@@ -7,6 +7,7 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import type { Project } from '@/content/site';
 import { getImgPath } from '@/utils/image';
+import { t, type Locale } from '@/lib/i18n';
 import SectionHeading from '@/components/Common/SectionHeading';
 
 const settings = {
@@ -25,7 +26,7 @@ const settings = {
   ],
 };
 
-const Projects = ({ projects }: { projects: Project[] }) => {
+const Projects = ({ projects, locale }: { projects: Project[]; locale: Locale }) => {
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const [activeCategory, setActiveCategory] = useState('Tous');
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -97,13 +98,16 @@ const Projects = ({ projects }: { projects: Project[] }) => {
         <div className="container mx-auto max-w-6xl px-4">
           <SectionHeading
             number="03"
-            eyebrow="Portfolio"
-            title="Des idées devenues projets"
-            description="Une sélection de projets académiques et pratiques : identité visuelle, supports de communication, stratégie digitale et audiovisuel."
+            eyebrow={t(locale, 'Portfolio')}
+            title={t(locale, 'Des idées devenues projets')}
+            description={t(
+              locale,
+              'Une sélection de projets académiques et pratiques : identité visuelle, supports de communication, stratégie digitale et audiovisuel.',
+            )}
             align="center"
             className="mb-8"
           />
-          <div className="mb-9 flex flex-wrap justify-center gap-2" role="group" aria-label="Filtrer les projets">
+          <div className="mb-9 flex flex-wrap justify-center gap-2" role="group" aria-label={t(locale, 'Filtrer les projets')}>
             {projectCategories.map((category) => (
               <button
                 key={category}
@@ -116,7 +120,7 @@ const Projects = ({ projects }: { projects: Project[] }) => {
                     : 'border-border bg-white text-secondary hover:border-primary hover:text-primary dark:border-dark_border dark:bg-darklight dark:text-white/70'
                 }`}
               >
-                {category}
+                {category === 'Tous' ? t(locale, 'Tous') : category}
               </button>
             ))}
           </div>
@@ -131,12 +135,20 @@ const Projects = ({ projects }: { projects: Project[] }) => {
                     type="button"
                     onClick={(event) => openProject(project, event)}
                     className="group block h-full w-full text-left"
-                    aria-label={`Voir le projet ${project.title}`}
+                    aria-label={
+                      locale === 'en'
+                        ? `View project ${project.title}`
+                        : `Voir le projet ${project.title}`
+                    }
                   >
                     <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] border border-border bg-section dark:border-dark_border dark:bg-darklight">
                       <Image
                         src={getImgPath(project.cover)}
-                        alt={`Couverture du projet ${project.title}`}
+                        alt={
+                          locale === 'en'
+                            ? `Cover of project ${project.title}`
+                            : `Couverture du projet ${project.title}`
+                        }
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className={`transition-transform duration-500 group-hover:scale-105 group-hover:cursor-pointer ${
@@ -157,7 +169,7 @@ const Projects = ({ projects }: { projects: Project[] }) => {
                       {project.category}
                     </p>
                     <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                      Voir le projet
+                      {t(locale, 'Voir le projet')}
                       <Icon icon="solar:arrow-right-up-linear" width="16" height="16" />
                     </span>
                   </button>
@@ -177,7 +189,7 @@ const Projects = ({ projects }: { projects: Project[] }) => {
         >
           <button
             type="button"
-            aria-label="Fermer la fenêtre du projet"
+            aria-label={t(locale, 'Fermer la fenêtre du projet')}
             onClick={closeModal}
             className="absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm"
           />
@@ -190,7 +202,7 @@ const Projects = ({ projects }: { projects: Project[] }) => {
               ref={closeRef}
               type="button"
               onClick={closeModal}
-              aria-label="Fermer"
+              aria-label={t(locale, 'Fermer')}
               className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-midnight_text shadow-md transition-colors hover:bg-primary hover:text-white dark:bg-darklight dark:text-white"
             >
               <Icon icon="ic:round-close" width="22" height="22" />
@@ -199,7 +211,11 @@ const Projects = ({ projects }: { projects: Project[] }) => {
             <div className="relative aspect-[16/9] w-full bg-section dark:bg-darklight">
               <Image
                 src={getImgPath(activeProject.cover)}
-                alt={`Couverture du projet ${activeProject.title}`}
+                alt={
+                  locale === 'en'
+                    ? `Cover of project ${activeProject.title}`
+                    : `Couverture du projet ${activeProject.title}`
+                }
                 fill
                 sizes="(max-width: 1024px) 100vw, 896px"
                 className="object-contain p-4 sm:p-0"
@@ -226,7 +242,7 @@ const Projects = ({ projects }: { projects: Project[] }) => {
               <div className="mt-8 grid gap-8 border-t border-border pt-8 dark:border-dark_border sm:grid-cols-2">
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-grey dark:text-white/50">
-                    Missions réalisées
+                    {t(locale, 'Missions réalisées')}
                   </h4>
                   <ul className="mt-4 space-y-2.5">
                     {activeProject.missions.map((mission) => (
@@ -243,7 +259,7 @@ const Projects = ({ projects }: { projects: Project[] }) => {
 
                 <div>
                   <h4 className="text-xs font-bold uppercase tracking-[0.18em] text-grey dark:text-white/50">
-                    Compétences mobilisées
+                    {t(locale, 'Compétences mobilisées')}
                   </h4>
                   <ul className="mt-4 flex flex-wrap gap-2">
                     {activeProject.skills.map((skill) => (
@@ -258,14 +274,14 @@ const Projects = ({ projects }: { projects: Project[] }) => {
 
                   <div className="mt-8 rounded-xl border border-border bg-section p-5 dark:border-dark_border dark:bg-darklight">
                     <p className="text-xs font-bold uppercase tracking-[0.16em] text-grey dark:text-white/50">
-                      Envie d’en savoir plus ?
+                      {t(locale, 'Envie d’en savoir plus ?')}
                     </p>
                     <a
                       href="#contact"
                       onClick={closeModal}
                       className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-primary transition-colors hover:text-blue-700"
                     >
-                      Me contacter
+                      {t(locale, 'Me contacter')}
                       <Icon icon="solar:arrow-right-up-linear" width="16" height="16" />
                     </a>
                   </div>

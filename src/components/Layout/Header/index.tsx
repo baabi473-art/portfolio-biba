@@ -5,14 +5,18 @@ import { Icon } from '@iconify/react';
 import Logo from './Logo';
 import HeaderLink from './Navigation/HeaderLink';
 import MobileHeaderLink from './Navigation/MobileHeaderLink';
+import LanguageSwitcher from './LanguageSwitcher';
+import { t, type Locale } from '@/lib/i18n';
 import type { navigation as NavigationContent, site as SiteContent } from '@/content/site';
 
 const Header = ({
   navigation,
   site,
+  locale = 'fr',
 }: {
   navigation: typeof NavigationContent;
   site: typeof SiteContent;
+  locale?: Locale;
 }) => {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [navbarOpen, setNavbarOpen] = useState(false);
@@ -83,7 +87,7 @@ const Header = ({
     >
       <div
         role="progressbar"
-        aria-label="Progression de lecture"
+        aria-label={t(locale, 'Progression de lecture')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(scrollProgress * 100)}
@@ -95,9 +99,9 @@ const Header = ({
         />
       </div>
       <div className="container mx-auto flex max-w-6xl items-center justify-between p-6">
-        <Logo site={site} />
+        <Logo site={site} locale={locale} />
 
-        <nav aria-label="Navigation principale" className="hidden grow items-center justify-center gap-7 lg:flex">
+        <nav aria-label={t(locale, 'Navigation principale')} className="hidden grow items-center justify-center gap-7 lg:flex">
           {navigation.map((item) => (
             <HeaderLink key={item.href} item={item} />
           ))}
@@ -105,7 +109,7 @@ const Header = ({
 
         <div className="flex items-center gap-3">
           <button
-            aria-label="Changer de thème"
+            aria-label={t(locale, 'Changer de thème')}
             onClick={() => {
               const nextTheme = theme === 'dark' ? 'light' : 'dark';
               window.localStorage.setItem('theme', nextTheme);
@@ -118,11 +122,14 @@ const Header = ({
             <Icon icon="solar:moon-linear" width="22" height="22" className="block dark:hidden" />
           </button>
 
+          <LanguageSwitcher locale={locale} className="hidden sm:inline-flex" />
+          <LanguageSwitcher locale={locale} variant="compact" className="sm:hidden" />
+
           <Link
             href="#contact"
             className="hidden rounded-lg border border-primary px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white lg:block"
           >
-            Me contacter
+            {t(locale, 'Me contacter')}
           </Link>
           <a
             href={site.cvPath}
@@ -130,13 +137,13 @@ const Header = ({
             className="hidden items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 lg:flex"
           >
             <Icon icon="solar:download-minimalistic-outline" width="18" height="18" />
-            Mon CV
+            {t(locale, 'Mon CV')}
           </a>
 
           <button
             onClick={() => setNavbarOpen(!navbarOpen)}
             className="block rounded-lg p-2 lg:hidden"
-            aria-label={navbarOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={navbarOpen ? t(locale, 'Fermer le menu') : t(locale, 'Ouvrir le menu')}
             aria-expanded={navbarOpen}
             aria-controls="menu-mobile"
           >
@@ -161,10 +168,15 @@ const Header = ({
         }`}
       >
         <div className="flex items-center justify-between p-4">
-          <h2 className="text-lg font-bold text-midnight_text dark:text-white">Menu</h2>
-          <button onClick={() => setNavbarOpen(false)} aria-label="Fermer le menu">
+          <h2 className="text-lg font-bold text-midnight_text dark:text-white">
+            {t(locale, 'Menu')}
+          </h2>
+          <button onClick={() => setNavbarOpen(false)} aria-label={t(locale, 'Fermer le menu')}>
             <Icon icon="ic:round-close" width="26" height="26" className="text-midnight_text dark:text-white" />
           </button>
+        </div>
+        <div className="px-4 pb-2">
+          <LanguageSwitcher locale={locale} />
         </div>
         <nav className="flex flex-col items-start gap-1 p-4">
           {navigation.map((item) => (
@@ -176,7 +188,7 @@ const Header = ({
               onClick={() => setNavbarOpen(false)}
               className="rounded-lg border border-primary px-4 py-2.5 text-center text-sm font-medium text-primary transition-colors hover:bg-primary hover:text-white"
             >
-              Me contacter
+              {t(locale, 'Me contacter')}
             </Link>
             <a
               href={site.cvPath}
@@ -184,7 +196,7 @@ const Header = ({
               className="flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-blue-700"
             >
               <Icon icon="solar:download-minimalistic-outline" width="18" height="18" />
-              Télécharger mon CV
+              {t(locale, 'Télécharger mon CV')}
             </a>
           </div>
         </nav>

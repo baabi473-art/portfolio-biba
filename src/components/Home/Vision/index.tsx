@@ -1,7 +1,16 @@
 import { Icon } from '@iconify/react';
+import { t, type Locale } from '@/lib/i18n';
 import type { about as aboutContent, site as siteContent } from '@/content/site';
 
-const Vision = ({ about, site }: { about: typeof aboutContent; site: typeof siteContent }) => {
+const Vision = ({
+  about,
+  site,
+  locale,
+}: {
+  about: typeof aboutContent;
+  site: typeof siteContent;
+  locale: Locale;
+}) => {
   return (
     <section className="border-none bg-white dark:bg-darkmode" id="vision">
       <div className="container mx-auto max-w-6xl px-4">
@@ -18,7 +27,7 @@ const Vision = ({ about, site }: { about: typeof aboutContent; site: typeof site
               className="h-px w-8 bg-white/20"
             />
             <span className="text-[0.7rem] font-bold uppercase tracking-[0.26em] text-white/55">
-              Ma vision
+              {t(locale, 'Ma vision')}
             </span>
             <span
               aria-hidden="true"

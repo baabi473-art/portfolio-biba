@@ -1,5 +1,6 @@
 import { Icon } from '@iconify/react';
 import Image from 'next/image';
+import { t, type Locale } from '@/lib/i18n';
 import type {
   about as aboutContent,
   site as siteContent,
@@ -11,9 +12,14 @@ type AboutProps = {
   about: typeof aboutContent;
   site: typeof siteContent;
   skillCategories: typeof skillContent;
+  locale: Locale;
 };
 
-const AboutVisual = ({ site, skillCategories }: Pick<AboutProps, 'site' | 'skillCategories'>) => {
+const AboutVisual = ({
+  site,
+  skillCategories,
+  locale,
+}: Pick<AboutProps, 'site' | 'skillCategories' | 'locale'>) => {
   const items = skillCategories.slice(0, 3).map((skill) => ({
     icon: skill.iconify,
     label: skill.title,
@@ -28,7 +34,7 @@ const AboutVisual = ({ site, skillCategories }: Pick<AboutProps, 'site' | 'skill
         <div className="relative">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-[0.22em] text-primary">
-              Profil créatif
+              {t(locale, 'Profil créatif')}
             </span>
             <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
               <Icon icon="solar:magic-stick-3-linear" width="20" height="20" />
@@ -39,7 +45,7 @@ const AboutVisual = ({ site, skillCategories }: Pick<AboutProps, 'site' | 'skill
             <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl shadow-[0_18px_45px_-18px_rgba(47,115,242,0.55)]">
               <Image
                 src={site.portraitPath}
-                alt={`Portrait de ${site.fullName}`}
+                alt={`${t(locale, 'Portrait de')} ${site.fullName}`}
                 fill
                 sizes="96px"
                 className="object-cover object-top"
@@ -84,7 +90,7 @@ const AboutVisual = ({ site, skillCategories }: Pick<AboutProps, 'site' | 'skill
   );
 };
 
-const About = ({ about, site, skillCategories }: AboutProps) => {
+const About = ({ about, site, skillCategories, locale }: AboutProps) => {
   return (
     <section
       id="a-propos"
@@ -93,7 +99,7 @@ const About = ({ about, site, skillCategories }: AboutProps) => {
       <div className="container mx-auto max-w-6xl px-4">
         <div className="grid items-center gap-12 md:grid-cols-12">
           <div className="md:col-span-6" data-aos="fade-right" data-aos-duration="1000">
-            <AboutVisual site={site} skillCategories={skillCategories} />
+            <AboutVisual site={site} skillCategories={skillCategories} locale={locale} />
           </div>
 
           <div
@@ -134,7 +140,7 @@ const About = ({ about, site, skillCategories }: AboutProps) => {
 
             <div className="mt-8 rounded-xl border-l-4 border-primary bg-section p-5 dark:bg-darklight">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                Mon objectif
+                {t(locale, 'Mon objectif')}
               </p>
               <p className="mt-2 text-base font-medium text-midnight_text dark:text-white/80">
                 {about.objective}
@@ -146,7 +152,7 @@ const About = ({ about, site, skillCategories }: AboutProps) => {
                 href="#competences"
                 className="mt-7 inline-flex items-center gap-2 text-lg font-medium text-primary transition-colors hover:text-blue-700"
               >
-                Découvrir mes compétences
+                {t(locale, 'Découvrir mes compétences')}
                 <Icon icon="ei:chevron-right" width="26" height="26" />
               </a>
             )}
